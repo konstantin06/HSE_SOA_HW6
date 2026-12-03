@@ -1,0 +1,16 @@
+groups:
+  - name: warehouse
+    rules:
+      - alert: WarehouseConsumerLag
+        expr: consumer_lag{job="lag-monitor"} > 5
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Складские события ждут обработки в партиции {{ $labels.partition }}"
+      - alert: WarehouseWriteErrors
+        expr: increase(cassandra_write_errors_total{job="consumer"}[2m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Consumer получил ошибку записи в Cassandra"
